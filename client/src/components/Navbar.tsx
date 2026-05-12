@@ -24,6 +24,7 @@ const scrollToSection = (sectionId: string) => {
       className="fixed top-0 w-full z-50 glass"
       initial={{ opacity: 0, y: -100 }}
       animate={{ opacity: 1, y: 0 }}
+      
       transition={{ duration: 0.6 }}
     >
       <div className="container flex justify-between items-center py-4">
