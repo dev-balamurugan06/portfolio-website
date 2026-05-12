@@ -7,12 +7,16 @@ const Navbar = () => {
 
   const navItems = ['Home', 'About', 'Skills', 'Projects', 'Contact'];
 
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId.toLowerCase());
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsOpen(false);
-    }
+const scrollToSection = (sectionId: string) => {
+    setIsOpen(false);
+    setTimeout(() => {
+      const element = document.getElementById(sectionId.toLowerCase());
+      if (element) {
+        const navbarHeight = 80;
+        const elementTop = element.getBoundingClientRect().top + window.pageYOffset;
+        window.scrollTo({ top: elementTop - navbarHeight, behavior: 'smooth' });
+      }
+    }, 300);
   };
 
   return (

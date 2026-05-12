@@ -34,9 +34,12 @@ const Hero = () => {
 
   const scrollToProjects = () => {
     const element = document.getElementById('projects');
-    element?.scrollIntoView({ behavior: 'smooth' });
+    if (element) {
+      const navbarHeight = 80;
+      const elementTop = element.getBoundingClientRect().top + window.pageYOffset;
+      window.scrollTo({ top: elementTop - navbarHeight, behavior: 'smooth' });
+    }
   };
-
   return (
     <section
       id="home"
