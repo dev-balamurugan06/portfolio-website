@@ -1,10 +1,15 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { FiGithub, FiInstagram, FiLinkedin, FiMail, FiPhone, FiMapPin, FiSend } from 'react-icons/fi';
-import { toast } from 'react-hot-toast';
+import { toast } from 'sonner';
 import { portfolioData } from '@/data/portfolio';
 import { containerVariants, itemVariants } from '@/animations/variants';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
+
+type FormSubmitResponse = {
+  success?: boolean | string;
+  message?: string;
+};
 
 const Contact = () => {
   const { ref, isVisible } = useScrollAnimation();
@@ -23,33 +28,54 @@ const Contact = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const name = formData.name.trim();
+    const email = formData.email.trim();
+    const message = formData.message.trim();
+
+    if (!name || !email || !message) {
+      toast.error('Please fill in all fields before sending.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
+      const payload = new URLSearchParams({
+        name,
+        email,
+        _replyto: email,
+        message,
+        _subject: `New portfolio message from ${name}`,
+        _template: 'table',
+        _captcha: 'false',
+      });
+
       const response = await fetch(contactEndpoint, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
-        body: JSON.stringify({
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          message: formData.message.trim(),
-          _subject: `New portfolio message from ${formData.name.trim()}`,
-          _template: 'table',
-          _captcha: 'false',
-        }),
+        body: payload,
       });
 
-      if (!response.ok) {
-        throw new Error('Message delivery failed');
+      const result = (await response.json().catch(() => null)) as FormSubmitResponse | null;
+      const failedByPayload = result?.success === false || result?.success === 'false';
+
+      if (!response.ok || failedByPayload) {
+        throw new Error(result?.message || 'Message delivery failed');
       }
 
-      toast.success('Message sent successfully! I\'ll get back to you soon.');
+      toast.success('Message sent successfully!', {
+        description: result?.message || 'I will get back to you soon.',
+      });
       setFormData({ name: '', email: '', message: '' });
-    } catch {
-      toast.error('Failed to send message. Please try again.');
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Please try again or email me directly.';
+
+      toast.error('Failed to send message.', {
+        description: message,
+      });
     } finally {
       setIsSubmitting(false);
     }
