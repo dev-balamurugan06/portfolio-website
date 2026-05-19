@@ -9,7 +9,6 @@ import LoadingScreen from "./components/LoadingScreen";
 import CustomCursor from "./components/CustomCursor";
 import ParticleBackground from "./components/ParticleBackground";
 import Scanlines from "./components/Scanlines";
-import ScrollToTop from "./components/ScrollToTop";
 import Hero from "./sections/Hero";
 import About from "./sections/About";
 import Skills from "./sections/Skills";
@@ -53,9 +52,6 @@ function App() {
             <main className="relative z-10">
               <Router />
             </main>
-
-            {/* Floating Components */}
-            <ScrollToTop />
 
             {/* Footer */}
             <Footer />
